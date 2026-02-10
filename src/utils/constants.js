@@ -1,0 +1,20 @@
+export const ROLES = {
+    CITIZEN: 'CITIZEN',
+    ADMIN: 'ADMIN',
+    SUPER_ADMIN: 'SUPER_ADMIN',
+};
+
+export const COMPLAINT_STATUS = {
+    PENDING: 'PENDING',
+    IN_PROGRESS: 'IN_PROGRESS',
+    RESOLVED: 'RESOLVED',
+};
+
+export const COMPLAINT_TYPES = {
+    NOISE: 'NOISE',
+    GARBAGE: 'GARBAGE',
+    STREET_LIGHT: 'STREET_LIGHT',
+    WATER_LEAKAGE: 'WATER_LEAKAGE',
+    POTHOLE: 'POTHOLE',
+    OTHER: 'OTHER',
+};
