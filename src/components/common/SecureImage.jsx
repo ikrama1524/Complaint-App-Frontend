@@ -29,7 +29,38 @@ const SecureImage = ({ src, alt, className }) => {
                 // Strategy: Use the api instance. 
                 // If the src is a full URL matching our backend, extract the path.
                 let fetchUrl = src;
-                const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+                // Use the baseURL from our axios instance to ensure consistency
+                const backendUrl = api.defaults.baseURL || 'http://localhost:8080/api';
+
+                if (src && !src.startsWith('http')) {
+                    // Check if src already starts with /api/ or not, and construct properly
+                    // If src is /super-admin/... we might need to prepend /api if backendUrl includes it
+
+                    // Simplest approach: If src is relative, prepend backendUrl.
+                    // Remove leading slash from src if backendUrl has trailing slash, or vice versa
+
+                    const cleanBackendUrl = backendUrl.endsWith('/') ? backendUrl.slice(0, -1) : backendUrl;
+                    const cleanSrc = src.startsWith('/') ? src : '/' + src;
+
+                    // If cleanSrc starts with /api and backendUrl ends with /api, avoid duplication
+                    // But backendUrl usually is .../api.
+
+                    // Let's assume src passed in is just the endpoint path (e.g. /super-admin/admins/...)
+                    // But in AdminManagement.jsx we passed FULL URL.
+
+                    // If we pass FULL URL, it should work.
+                    // If it failed, maybe it's because of some other issue?
+
+                    // Wait, if the user error log said "No static resource super-admin/admins/..."
+                    // It implies the request was missing /api prefix.
+
+                    // If I change AdminManagement to pass `/super-admin/admins/${id}/poster` (relative)
+                    // And update this component to prepend `http://localhost:8080/api`
+                    // Then it should work.
+
+                    fetchUrl = `${cleanBackendUrl}${cleanSrc}`;
+                    console.log(`SecureImage: Resolved relative path '${src}' to '${fetchUrl}' using base '${backendUrl}'`);
+                }
 
                 // If the provided src includes the default backend base, strip it to use the axios configured base
                 // However, ComplaintService returns `baseUrl + "/complaints/attachments/"`
@@ -45,7 +76,7 @@ const SecureImage = ({ src, alt, className }) => {
                 // Safer: manual fetch with headers.
 
                 const token = localStorage.getItem('token');
-                const response = await fetch(src, {
+                const response = await fetch(fetchUrl, {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
+import { useTranslation } from 'react-i18next';
 
 const Register = () => {
     const { register, handleSubmit, formState: { errors } } = useForm();
@@ -10,6 +11,7 @@ const Register = () => {
     const [prabhagLoading, setPrabhagLoading] = useState(true);
     const [error, setError] = useState('');
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     useEffect(() => {
         const fetchPrabhags = async () => {
@@ -18,24 +20,27 @@ const Register = () => {
                 setPrabhags(response.data.data);
             } catch (err) {
                 console.error("Failed to fetch prabhags", err);
-                setError('Failed to load Prabhag list. Please try refreshing.');
+                setError(t('failed_to_load_prabhags'));
             } finally {
                 setPrabhagLoading(false);
             }
         };
         fetchPrabhags();
-    }, []);
+    }, [t]);
 
     const onSubmit = async (data) => {
         setLoading(true);
         setError('');
         try {
-            await api.post('/auth/register', data);
-            // On success, redirect to login
+            const payload = {
+                ...data,
+                prabhagId: parseInt(data.prabhagId, 10)
+            };
+            await api.post('/auth/register', payload);
             navigate('/auth/citizen/login');
         } catch (err) {
             console.error("Registration failed", err);
-            setError(err.response?.data?.message || 'Registration failed. Please try again.');
+            setError(err.response?.data?.message || t('registration_failed'));
         } finally {
             setLoading(false);
         }
@@ -46,12 +51,12 @@ const Register = () => {
             <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-lg shadow-md">
                 <div>
                     <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Create Citizen Account
+                        {t('create_citizen_account')}
                     </h2>
                     <p className="mt-2 text-center text-sm text-gray-600">
-                        Or{' '}
+                        {t('or')}{' '}
                         <Link to="/auth/citizen/login" className="font-medium text-blue-600 hover:text-blue-500">
-                            sign in to your account
+                            {t('sign_in_to_account')}
                         </Link>
                     </p>
                 </div>
@@ -66,63 +71,63 @@ const Register = () => {
                     <div className="rounded-md shadow-sm -space-y-px">
                         {/* Full Name */}
                         <div className="mb-4">
-                            <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">Full Name</label>
+                            <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">{t('full_name')}</label>
                             <input
                                 id="fullName"
                                 type="text"
-                                {...register("fullName", { required: "Full Name is required" })}
+                                {...register("fullName", { required: t('full_name_required') })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.fullName ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
-                                placeholder="John Doe"
+                                placeholder={t('john_doe_placeholder')}
                             />
                             {errors.fullName && <p className="mt-1 text-xs text-red-500">{errors.fullName.message}</p>}
                         </div>
 
                         {/* Mobile Number */}
                         <div className="mb-4">
-                            <label htmlFor="mobileNumber" className="block text-sm font-medium text-gray-700">Mobile Number</label>
+                            <label htmlFor="mobileNumber" className="block text-sm font-medium text-gray-700">{t('mobile')}</label>
                             <input
                                 id="mobileNumber"
                                 type="text"
                                 {...register("mobileNumber", {
-                                    required: "Mobile Number is required",
+                                    required: t('mobile_required'),
                                     pattern: {
                                         value: /^[0-9]{10}$/,
-                                        message: "Please enter a valid 10-digit mobile number"
+                                        message: t('mobile_invalid')
                                     }
                                 })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.mobileNumber ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
-                                placeholder="9876543210"
+                                placeholder={t('mobile_placeholder')}
                             />
                             {errors.mobileNumber && <p className="mt-1 text-xs text-red-500">{errors.mobileNumber.message}</p>}
                         </div>
 
                         {/* Email */}
                         <div className="mb-4">
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email Address</label>
+                            <label htmlFor="email" className="block text-sm font-medium text-gray-700">{t('email')}</label>
                             <input
                                 id="email"
                                 type="email"
                                 {...register("email", {
-                                    required: "Email is required",
+                                    required: t('email_required'),
                                     pattern: {
                                         value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                                        message: "Invalid email address"
+                                        message: t('email_invalid')
                                     }
                                 })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.email ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
-                                placeholder="john@example.com"
+                                placeholder={t('email_placeholder')}
                             />
                             {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email.message}</p>}
                         </div>
 
                         {/* Address */}
                         <div className="mb-4">
-                            <label htmlFor="address" className="block text-sm font-medium text-gray-700">Address</label>
+                            <label htmlFor="address" className="block text-sm font-medium text-gray-700">{t('address')}</label>
                             <textarea
                                 id="address"
-                                {...register("address", { required: "Address is required" })}
+                                {...register("address", { required: t('address_required') })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.address ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
-                                placeholder="123 Main St, City"
+                                placeholder={t('address_placeholder_msg')}
                                 rows="3"
                             />
                             {errors.address && <p className="mt-1 text-xs text-red-500">{errors.address.message}</p>}
@@ -130,58 +135,58 @@ const Register = () => {
 
                         {/* Pin Code */}
                         <div className="mb-4">
-                            <label htmlFor="pinCode" className="block text-sm font-medium text-gray-700">Pin Code</label>
+                            <label htmlFor="pinCode" className="block text-sm font-medium text-gray-700">{t('pin_code')}</label>
                             <input
                                 id="pinCode"
                                 type="text"
                                 {...register("pinCode", {
-                                    required: "Pin Code is required",
+                                    required: t('pin_code_required'),
                                     pattern: {
                                         value: /^[0-9]{6}$/,
-                                        message: "Please enter a valid 6-digit pin code"
+                                        message: t('pin_code_invalid')
                                     }
                                 })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.pinCode ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
-                                placeholder="123456"
+                                placeholder={t('pin_placeholder')}
                             />
                             {errors.pinCode && <p className="mt-1 text-xs text-red-500">{errors.pinCode.message}</p>}
                         </div>
 
                         {/* Prabhag Dropdown */}
                         <div className="mb-4">
-                            <label htmlFor="prabhagId" className="block text-sm font-medium text-gray-700">Prabhag (Ward)</label>
+                            <label htmlFor="prabhagId" className="block text-sm font-medium text-gray-700">{t('prabhag')}</label>
                             <select
                                 id="prabhagId"
-                                {...register("prabhagId", { required: "Please select a Prabhag" })}
+                                {...register("prabhagId", { required: t('prabhag_required') })}
                                 disabled={prabhagLoading}
                                 className={`mt-1 block w-full pl-3 pr-10 py-2 text-base border ${errors.prabhagId ? 'border-red-300' : 'border-gray-300'} focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md ${prabhagLoading ? 'bg-gray-100' : 'bg-white'}`}
                             >
-                                <option value="">Select a Prabhag</option>
+                                <option value="">{t('select_prabhag')}</option>
                                 {prabhags.map((prabhag) => (
                                     <option key={prabhag.id} value={prabhag.id}>
-                                        {prabhag.name}
+                                        {prabhag.name} - {prabhag.code}
                                     </option>
                                 ))}
                             </select>
-                            {prabhagLoading && <p className="mt-1 text-xs text-gray-500">Loading prabhags...</p>}
+                            {prabhagLoading && <p className="mt-1 text-xs text-gray-500">{t('loading_prabhags')}</p>}
                             {errors.prabhagId && <p className="mt-1 text-xs text-red-500">{errors.prabhagId.message}</p>}
                         </div>
 
                         {/* Password */}
                         <div className="mb-6">
-                            <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+                            <label htmlFor="password" className="block text-sm font-medium text-gray-700">{t('password')}</label>
                             <input
                                 id="password"
                                 type="password"
                                 {...register("password", {
-                                    required: "Password is required",
+                                    required: t('password_required'),
                                     minLength: {
                                         value: 6,
-                                        message: "Password must be at least 6 characters"
+                                        message: t('password_length_error')
                                     }
                                 })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.password ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
-                                placeholder="******"
+                                placeholder={t('password_placeholder')}
                             />
                             {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password.message}</p>}
                         </div>
@@ -199,7 +204,8 @@ const Register = () => {
                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             ) : null}
-                            {loading ? 'Registering...' : 'Register'}
+
+                            {loading ? t('loading') : t('register')}
                         </button>
                     </div>
                 </form>

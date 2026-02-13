@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Reusable Pagination Component
@@ -10,6 +11,8 @@ import React from 'react';
  * - onPageChange: function(page)
  */
 const Pagination = ({ currentPage, totalPages, onPageChange }) => {
+    const { t } = useTranslation();
+
     // If there's only one page or less, don't render anything
     if (totalPages <= 1) return null;
 
@@ -47,17 +50,17 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
                     disabled={currentPage === 1}
                     className={`relative inline-flex items-center rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-indigo-600 transition-colors shadow-sm ${currentPage === 1 ? 'opacity-50 cursor-not-allowed bg-gray-50' : ''}`}
                 >
-                    Previous
+                    {t('previous')}
                 </button>
                 <span className="flex items-center text-sm font-medium text-gray-700">
-                    Page {currentPage} of {totalPages}
+                    {t('showing_page_of', { page: currentPage, totalPages: totalPages })}
                 </span>
                 <button
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
                     className={`relative ml-3 inline-flex items-center rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-indigo-600 transition-colors shadow-sm ${currentPage === totalPages ? 'opacity-50 cursor-not-allowed bg-gray-50' : ''}`}
                 >
-                    Next
+                    {t('next')}
                 </button>
             </div>
 
@@ -65,7 +68,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                 <div>
                     <p className="text-sm text-gray-600 font-medium">
-                        Showing page <span className="font-bold text-gray-900">{currentPage}</span> of <span className="font-bold text-gray-900">{totalPages}</span>
+                        {t('showing_page_of', { page: <span className="font-bold text-gray-900">{currentPage}</span>, totalPages: <span className="font-bold text-gray-900">{totalPages}</span> })}
                     </p>
                 </div>
                 <div>

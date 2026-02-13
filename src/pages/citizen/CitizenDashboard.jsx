@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import DashboardTile from '../common/DashboardTile';
@@ -12,6 +13,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 const CitizenDashboard = () => {
+    const { t } = useTranslation();
     const [posterUrl, setPosterUrl] = useState(null);
     const [stats, setStats] = useState({
         total: 0,
@@ -77,8 +79,8 @@ const CitizenDashboard = () => {
     return (
         <div className="py-6">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 mb-6">
-                <h1 className="text-2xl font-bold text-gray-900">Citizen Dashboard</h1>
-                <p className="mt-1 text-sm text-gray-500">Welcome to the civic complaint portal.</p>
+                <h1 className="text-2xl font-bold text-gray-900">{t('citizen_dashboard')}</h1>
+                <p className="mt-1 text-sm text-gray-500">{t('app_description')}</p>
             </div>
 
             {/* Admin Poster Banner */}
@@ -99,7 +101,7 @@ const CitizenDashboard = () => {
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {/* Primary Action - Keep navigation */}
                         <DashboardTile
-                            title="Report New Complaint"
+                            title={t('report_new_complaint')}
                             icon={PlusCircleIcon}
                             to="/citizen/create-complaint"
                             color="blue"
@@ -109,37 +111,37 @@ const CitizenDashboard = () => {
 
                         {/* Stats Tiles - Use onClick instead of to */}
                         <DashboardTile
-                            title="Total Complaints"
+                            title={t('all_complaints')}
                             count={stats.total}
                             icon={ClipboardDocumentListIcon}
-                            onClick={() => handleTileClick(null, 'All Complaints')}
+                            onClick={() => handleTileClick(null, t('all_complaints'))}
                             color="indigo"
                             index={1}
                         />
 
                         <DashboardTile
-                            title="Pending"
+                            title={t('pending')}
                             count={stats.pending}
                             icon={ClockIcon}
-                            onClick={() => handleTileClick('PENDING', 'Pending Complaints')}
+                            onClick={() => handleTileClick('PENDING', t('pending_complaints'))}
                             color="yellow"
                             index={2}
                         />
 
                         <DashboardTile
-                            title="In Progress"
+                            title={t('in_progress')}
                             count={stats.inProgress}
                             icon={ArrowPathIcon}
-                            onClick={() => handleTileClick('IN_PROGRESS', 'In Progress Complaints')}
+                            onClick={() => handleTileClick('IN_PROGRESS', t('in_progress_complaints'))}
                             color="purple"
                             index={3}
                         />
 
                         <DashboardTile
-                            title="Resolved"
+                            title={t('resolved')}
                             count={stats.resolved}
                             icon={CheckCircleIcon}
-                            onClick={() => handleTileClick('RESOLVED', 'Resolved Complaints')}
+                            onClick={() => handleTileClick('RESOLVED', t('resolved_complaints'))}
                             color="green"
                             index={4}
                         />

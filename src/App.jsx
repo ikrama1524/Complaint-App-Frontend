@@ -59,7 +59,7 @@ function App() {
                 <Route path="create-complaint" element={<CreateComplaint />} />
                 <Route path="complaints" element={<MyComplaints />} />
                 <Route path="complaints/:id" element={<ViewComplaint />} />
-                <Route path="*" element={<Navigate to="dashboard" replace />} />
+                <Route path="*" element={<Navigate to="/citizen/dashboard" replace />} />
               </Routes>
             </MainLayout>
           </ProtectedRoute>
@@ -74,7 +74,7 @@ function App() {
                 <Route path="admins" element={<AdminManagement />} />
                 <Route path="prabhags" element={<PrabhagManagement />} />
                 <Route path="complaints/:id" element={<ViewComplaint />} />
-                <Route path="*" element={<Navigate to="dashboard" replace />} />
+                <Route path="*" element={<Navigate to="/super-admin/dashboard" replace />} />
               </Routes>
             </MainLayout>
           </ProtectedRoute>
@@ -88,7 +88,7 @@ function App() {
                 <Route path="dashboard" element={<SuperAdminDashboard />} />
                 <Route path="complaints" element={<AllComplaints />} />
                 <Route path="complaints/:id" element={<ViewComplaint />} />
-                <Route path="*" element={<Navigate to="dashboard" replace />} />
+                <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
               </Routes>
             </MainLayout>
           </ProtectedRoute>

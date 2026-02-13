@@ -9,15 +9,18 @@ import {
     BuildingOfficeIcon
 } from '@heroicons/react/24/solid';
 import { ROLES } from '../utils/constants';
+import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from './common/LanguageSwitcher';
 
 const Navbar = () => {
+    const { t } = useTranslation();
     const { user, logout } = useAuth();
 
     const getRoleLabel = (role) => {
         switch (role) {
-            case ROLES.SUPER_ADMIN: return 'Super Admin';
-            case ROLES.ADMIN: return 'Ward Admin';
-            case ROLES.CITIZEN: return 'Citizen';
+            case ROLES.SUPER_ADMIN: return t('super_admin');
+            case ROLES.ADMIN: return t('corporator');
+            case ROLES.CITIZEN: return t('citizen');
             default: return 'User';
         }
     };
@@ -54,13 +57,14 @@ const Navbar = () => {
                                 </svg>
                             </div>
                             <div className="ml-3">
-                                <h1 className="text-xl font-bold text-white tracking-tight">CivicComplaints</h1>
+                                <h1 className="text-xl font-bold text-white tracking-tight">{t('app_name')}</h1>
                                 <p className="text-xs text-blue-200 font-medium">Pune Municipal Corporation</p>
                             </div>
                         </Link>
                     </div>
 
-                    <div className="flex items-center">
+                    <div className="flex items-center space-x-4">
+                        <LanguageSwitcher />
                         {user ? (
                             <Menu as="div" className="ml-3 relative">
                                 <div>
@@ -118,7 +122,7 @@ const Navbar = () => {
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                                         </svg>
-                                                        Ward: {user.prabhag.name}
+                                                        {t('ward')}: {user.prabhag.name}
                                                     </p>
                                                 )}
                                             </div>
@@ -131,12 +135,12 @@ const Navbar = () => {
                                                     <button
                                                         onClick={logout}
                                                         className={`flex items-center justify-center w-full px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${active
-                                                                ? 'bg-red-600 text-white shadow-md'
-                                                                : 'bg-red-50 text-red-700 hover:bg-red-100'
+                                                            ? 'bg-red-600 text-white shadow-md'
+                                                            : 'bg-red-50 text-red-700 hover:bg-red-100'
                                                             }`}
                                                     >
                                                         <ArrowRightOnRectangleIcon className="h-5 w-5 mr-2" />
-                                                        Sign Out
+                                                        {t('logout')}
                                                     </button>
                                                 )}
                                             </Menu.Item>
@@ -149,7 +153,7 @@ const Navbar = () => {
                                 to="/login"
                                 className="bg-white text-blue-700 hover:bg-blue-50 px-6 py-2 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg transition-all duration-200"
                             >
-                                Log in
+                                {t('login')}
                             </Link>
                         )}
                     </div>

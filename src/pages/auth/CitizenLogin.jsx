@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import api from '../../api/axios';
 import { useAuth } from '../../auth/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 const CitizenLogin = () => {
     const { register, handleSubmit, formState: { errors } } = useForm();
@@ -11,6 +12,7 @@ const CitizenLogin = () => {
     const { login } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
+    const { t } = useTranslation();
 
     // Redirect to where they came from, or dashboard
     const from = location.state?.from?.pathname || "/citizen/dashboard";
@@ -31,7 +33,7 @@ const CitizenLogin = () => {
             navigate(from, { replace: true });
         } catch (err) {
             console.error("Login failed", err);
-            setError(err.response?.data?.message || 'Invalid credentials. Please try again.');
+            setError(err.response?.data?.message || t('invalid_credentials'));
         } finally {
             setLoading(false);
         }
@@ -42,17 +44,17 @@ const CitizenLogin = () => {
             <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-lg shadow-md">
                 <div>
                     <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Citizen Login
+                        {t('citizen_login')}
                     </h2>
                     <p className="mt-2 text-center text-sm text-gray-600">
-                        Or{' '}
+                        {t('or')}{' '}
                         <Link to="/auth/register" className="font-medium text-blue-600 hover:text-blue-500">
-                            create a new account
+                            {t('create_new_account')}
                         </Link>
                     </p>
                     <p className="mt-2 text-center text-sm text-gray-600">
                         <Link to="/auth/admin/login" className="font-medium text-indigo-600 hover:text-indigo-500">
-                            Admin Login
+                            {t('corporator_login')}
                         </Link>
                     </p>
                 </div>
@@ -66,24 +68,24 @@ const CitizenLogin = () => {
                 <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
                     <div className="rounded-md shadow-sm -space-y-px">
                         <div className="mb-4">
-                            <label htmlFor="identifier" className="block text-sm font-medium text-gray-700">Email or Mobile Number</label>
+                            <label htmlFor="identifier" className="block text-sm font-medium text-gray-700">{t('email_or_mobile')}</label>
                             <input
                                 id="identifier"
                                 type="text"
-                                {...register("identifier", { required: "Email or Mobile Number is required" })}
+                                {...register("identifier", { required: t('email_or_mobile_required') })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.identifier ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
-                                placeholder="Enter email or mobile"
+                                placeholder={t('enter_email_mobile')}
                             />
                             {errors.identifier && <p className="mt-1 text-xs text-red-500">{errors.identifier.message}</p>}
                         </div>
                         <div className="mb-6">
-                            <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+                            <label htmlFor="password" className="block text-sm font-medium text-gray-700">{t('password')}</label>
                             <input
                                 id="password"
                                 type="password"
-                                {...register("password", { required: "Password is required" })}
+                                {...register("password", { required: t('password_required') })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.password ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm`}
-                                placeholder="Enter password"
+                                placeholder={t('password_placeholder')}
                             />
                             {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password.message}</p>}
                         </div>
@@ -101,7 +103,7 @@ const CitizenLogin = () => {
                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             ) : null}
-                            {loading ? 'Signing in...' : 'Sign in'}
+                            {loading ? t('loading') : t('sign_in')}
                         </button>
                     </div>
                 </form>

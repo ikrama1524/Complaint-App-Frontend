@@ -3,8 +3,10 @@ import { Dialog } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import api from '../../api/axios';
 import ComplaintDetailsContent from '../../pages/common/ComplaintDetailsContent';
+import { useTranslation } from 'react-i18next';
 
 const ComplaintDetailModal = ({ isOpen, onClose, complaintId, readOnly = false }) => {
+    const { t } = useTranslation();
     const [complaint, setComplaint] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -32,14 +34,14 @@ const ComplaintDetailModal = ({ isOpen, onClose, complaintId, readOnly = false }
             }
         } catch (err) {
             console.error(err);
-            setError(err.response?.data?.message || "Failed to load complaint details");
+            setError(err.response?.data?.message || `${t('error')}: ${t('failed_to_load_details')}`);
         } finally {
             setLoading(false);
         }
     };
 
     const handleStatusUpdate = async (newStatus) => {
-        if (!confirm(`Are you sure you want to update status to ${newStatus}?`)) return;
+        if (!confirm(t('confirm_status_update', { status: newStatus }))) return;
 
         try {
             setStatusUpdating(true);
@@ -50,13 +52,10 @@ const ComplaintDetailModal = ({ isOpen, onClose, complaintId, readOnly = false }
 
             if (response.data.success) {
                 fetchComplaintDetails();
-                // Optional: Notify parent to refresh list? 
-                // For now, just refreshing modal content is sufficient for the view. 
-                // Parent list won't reflect status change until refreshed manually or by effect.
             }
         } catch (err) {
             console.error(err);
-            alert(err.response?.data?.message || "Failed to update status");
+            alert(err.response?.data?.message || t('error'));
         } finally {
             setStatusUpdating(false);
         }
@@ -73,7 +72,7 @@ const ComplaintDetailModal = ({ isOpen, onClose, complaintId, readOnly = false }
                     {/* Header */}
                     <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 flex-shrink-0">
                         <Dialog.Title className="text-lg font-bold text-gray-900">
-                            Complaint Details
+                            {t('complaint_details_modal')}
                         </Dialog.Title>
                         <button
                             onClick={onClose}
@@ -87,11 +86,11 @@ const ComplaintDetailModal = ({ isOpen, onClose, complaintId, readOnly = false }
                     <div className="p-6 overflow-y-auto flex-grow">
                         {loading ? (
                             <div className="flex justify-center items-center h-64">
-                                <div className="text-gray-500">Loading details...</div>
+                                <div className="text-gray-500">{t('loading_component')}</div>
                             </div>
                         ) : error ? (
                             <div className="text-center text-red-600 p-8">
-                                Error: {error}
+                                {t('error')}: {error}
                             </div>
                         ) : complaint ? (
                             <ComplaintDetailsContent
@@ -102,7 +101,7 @@ const ComplaintDetailModal = ({ isOpen, onClose, complaintId, readOnly = false }
                             />
                         ) : (
                             <div className="text-center text-gray-500 p-8">
-                                No complaint data found.
+                                {t('no_complaints_found')}
                             </div>
                         )}
                     </div>

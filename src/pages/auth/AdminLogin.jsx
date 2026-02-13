@@ -5,6 +5,7 @@ import { jwtDecode } from 'jwt-decode';
 import api from '../../api/axios';
 import { useAuth } from '../../auth/AuthContext';
 import { ROLES } from '../../utils/constants';
+import { useTranslation } from 'react-i18next';
 
 const AdminLogin = () => {
     const { register, handleSubmit, formState: { errors } } = useForm();
@@ -13,6 +14,7 @@ const AdminLogin = () => {
     const { login } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
+    const { t } = useTranslation();
 
     const onSubmit = async (data) => {
         setLoading(true);
@@ -38,17 +40,12 @@ const AdminLogin = () => {
             login(authData.token, userData);
 
             // Determine redirect path based on role
-            let targetPath = "/admin/dashboard";
-            if (authData.role === ROLES.SUPER_ADMIN) {
-                targetPath = "/super-admin/dashboard";
-            }
-
-            // Respect the 'from' location if it exists, otherwise use the role-based default
+            const targetPath = authData.role === ROLES.SUPER_ADMIN ? "/super-admin/dashboard" : "/admin/dashboard";
             const from = location.state?.from?.pathname || targetPath;
             navigate(from, { replace: true });
         } catch (err) {
             console.error("Admin Login failed", err);
-            setError(err.response?.data?.message || 'Invalid admin credentials.');
+            setError(err.response?.data?.message || t('invalid_corporator_credentials'));
         } finally {
             setLoading(false);
         }
@@ -59,14 +56,14 @@ const AdminLogin = () => {
             <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-lg shadow-xl">
                 <div>
                     <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Admin Portal
+                        {t('corporator_login')}
                     </h2>
                     <p className="mt-2 text-center text-sm text-gray-600">
-                        Please sign in to continue
+                        {t('please_sign_in')}
                     </p>
                     <p className="mt-2 text-center text-sm text-gray-600">
                         <Link to="/auth/citizen/login" className="font-medium text-blue-600 hover:text-blue-500">
-                            Back to Citizen Login
+                            {t('back_to_citizen_login')}
                         </Link>
                     </p>
                 </div>
@@ -80,30 +77,30 @@ const AdminLogin = () => {
                 <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
                     <div className="rounded-md shadow-sm -space-y-px">
                         <div className="mb-4">
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email Address</label>
+                            <label htmlFor="email" className="block text-sm font-medium text-gray-700">{t('email')}</label>
                             <input
                                 id="email"
                                 type="email"
                                 {...register("email", {
-                                    required: "Email is required",
+                                    required: t('email_required'),
                                     pattern: {
                                         value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                                        message: "Invalid email address"
+                                        message: t('email_invalid')
                                     }
                                 })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.email ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm`}
-                                placeholder="admin@example.com"
+                                placeholder={t('admin_email_placeholder')}
                             />
                             {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email.message}</p>}
                         </div>
                         <div className="mb-6">
-                            <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+                            <label htmlFor="password" className="block text-sm font-medium text-gray-700">{t('password')}</label>
                             <input
                                 id="password"
                                 type="password"
-                                {...register("password", { required: "Password is required" })}
+                                {...register("password", { required: t('password_required') })}
                                 className={`mt-1 appearance-none rounded-md relative block w-full px-3 py-2 border ${errors.password ? 'border-red-300' : 'border-gray-300'} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm`}
-                                placeholder="********"
+                                placeholder={t('admin_password_placeholder')}
                             />
                             {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password.message}</p>}
                         </div>
@@ -121,7 +118,7 @@ const AdminLogin = () => {
                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             ) : null}
-                            {loading ? 'Signing in...' : 'Sign in'}
+                            {loading ? t('loading') : t('sign_in')}
                         </button>
                     </div>
                 </form>

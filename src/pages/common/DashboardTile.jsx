@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 const MotionLink = motion(Link);
 const MotionDiv = motion.div;
 
+
 const DashboardTile = ({ title, count, icon: Icon, to, onClick, color = 'blue', className, index = 0 }) => {
+    const { t } = useTranslation();
 
     const colorClasses = {
         blue: "from-blue-500 to-blue-600 shadow-blue-200",
@@ -66,7 +69,7 @@ const DashboardTile = ({ title, count, icon: Icon, to, onClick, color = 'blue', 
                 transition={{ duration: 0.2 }}
                 className="mt-4 flex items-center text-white text-sm font-medium"
             >
-                <span>{onClick ? 'View' : 'View Details'}</span>
+                <span>{onClick ? t('view') : t('view_details')}</span>
                 <svg className="w-4 h-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>

@@ -16,6 +16,7 @@ import { Dialog } from '@headlessui/react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { useTranslation } from 'react-i18next';
 
 // Fix for Leaflet marker icon
 import icon from 'leaflet/dist/images/marker-icon.png';
@@ -31,6 +32,7 @@ let DefaultIcon = L.icon({
 L.Marker.prototype.options.icon = DefaultIcon;
 
 const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, readOnly = false }) => {
+    const { t } = useTranslation();
     const { user } = useAuth();
     const [selectedImage, setSelectedImage] = useState(null);
 
@@ -45,7 +47,7 @@ const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, 
                 <div className="bg-white shadow rounded-lg overflow-hidden">
                     <div className="px-6 py-5 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
                         <h1 className="text-xl font-bold text-gray-900">
-                            Complaint #{complaint.complaintNumber}
+                            {t('complaint')} #{complaint.complaintNumber}
                         </h1>
                         <span className={clsx(
                             "px-3 py-1 rounded-full text-sm font-medium",
@@ -53,7 +55,7 @@ const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, 
                                 complaint.status === 'IN_PROGRESS' ? "bg-blue-100 text-blue-800" :
                                     "bg-green-100 text-green-800"
                         )}>
-                            {complaint.status}
+                            {t(complaint.status.toLowerCase())}
                         </span>
                     </div>
                     <div className="p-6 space-y-6">
@@ -78,7 +80,7 @@ const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, 
                             <div>
                                 <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center">
                                     <PhotoIcon className="h-5 w-5 mr-2" />
-                                    Attached Images
+                                    {t('attached_images')}
                                 </h3>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                     {/* Handle imageUrls format (array of strings) */}
@@ -118,11 +120,11 @@ const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, 
                 {/* Location Card */}
                 <div className="bg-white shadow rounded-lg overflow-hidden">
                     <div className="px-6 py-4 border-b border-gray-200">
-                        <h3 className="text-lg font-medium text-gray-900">Location Details</h3>
+                        <h3 className="text-lg font-medium text-gray-900">{t('location_details')}</h3>
                     </div>
                     <div className="p-6">
                         <div className="bg-gray-50 p-4 rounded-md mb-4 text-sm text-gray-700">
-                            <span className="font-semibold block mb-1">Address/Landmark:</span>
+                            <span className="font-semibold block mb-1">{t('address_landmark')}:</span>
                             {complaint.location?.locationText || "No location text provided"}
                         </div>
                         <div className="bg-gray-100 h-64 rounded-lg overflow-hidden z-0">
@@ -145,7 +147,7 @@ const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, 
                                 </MapContainer>
                             ) : (
                                 <div className="flex items-center justify-center h-full text-gray-500">
-                                    Location coordinates not available
+                                    {t('location_coordinates_not_available')}
                                 </div>
                             )}
                         </div>
@@ -159,11 +161,11 @@ const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, 
                 {canUpdateStatus && (
                     <div className="bg-white shadow rounded-lg overflow-hidden">
                         <div className="px-6 py-4 border-b border-gray-200 bg-blue-50">
-                            <h3 className="text-lg font-medium text-blue-900">Actions</h3>
+                            <h3 className="text-lg font-medium text-blue-900">{t('actions')}</h3>
                         </div>
                         <div className="p-6">
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Update Status
+                                {t('update_status')}
                             </label>
                             <select
                                 value={complaint.status}
@@ -172,7 +174,7 @@ const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, 
                                 className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border"
                             >
                                 {Object.keys(COMPLAINT_STATUS).map(status => (
-                                    <option key={status} value={status}>{status}</option>
+                                    <option key={status} value={status}>{t(status.toLowerCase())}</option>
                                 ))}
                             </select>
                         </div>
@@ -182,14 +184,14 @@ const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, 
                 {/* Raised By Info */}
                 <div className="bg-white shadow rounded-lg overflow-hidden">
                     <div className="px-6 py-4 border-b border-gray-200">
-                        <h3 className="text-lg font-medium text-gray-900">Raised By</h3>
+                        <h3 className="text-lg font-medium text-gray-900">{t('raised_by_info')}</h3>
                     </div>
                     <div className="p-6 space-y-4">
                         <div className="flex items-start">
                             <UserIcon className="h-5 w-5 text-gray-400 mr-3 mt-0.5" />
                             <div>
                                 <p className="text-sm font-medium text-gray-900">{complaint.raisedBy?.fullName}</p>
-                                <p className="text-xs text-gray-500">Citizen</p>
+                                <p className="text-xs text-gray-500">{t('citizen_info')}</p>
                             </div>
                         </div>
                         <div className="flex items-center">
@@ -213,16 +215,16 @@ const ComplaintDetailsContent = ({ complaint, onStatusUpdate, isStatusUpdating, 
                 {/* Administrative Info */}
                 <div className="bg-white shadow rounded-lg overflow-hidden">
                     <div className="px-6 py-4 border-b border-gray-200">
-                        <h3 className="text-lg font-medium text-gray-900">Administrative Info</h3>
+                        <h3 className="text-lg font-medium text-gray-900">{t('corporator_info')}</h3>
                     </div>
                     <div className="p-6 space-y-3">
                         <div>
-                            <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">Citizen's Prabhag</span>
+                            <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">{t('citizens_prabhag')}</span>
                             <p className="mt-1 text-sm text-gray-900">{complaint.raisedBy?.prabhagName || "N/A"}</p>
                         </div>
                         <div>
-                            <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned Prabhag</span>
-                            <p className="mt-1 text-sm text-gray-900">{complaint.adminInfo?.prabhagName || "Unassigned"}</p>
+                            <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">{t('assigned_prabhag')}</span>
+                            <p className="mt-1 text-sm text-gray-900">{complaint.adminInfo?.prabhagName || t('unassigned')}</p>
                         </div>
                     </div>
                 </div>

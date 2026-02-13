@@ -11,8 +11,10 @@ import {
     BuildingOfficeIcon
 } from '@heroicons/react/24/outline';
 import { ROLES } from '../utils/constants';
+import { useTranslation } from 'react-i18next';
 
 const Sidebar = () => {
+    const { t } = useTranslation();
     const { user, logout } = useAuth();
     const navigate = useNavigate();
 
@@ -23,9 +25,9 @@ const Sidebar = () => {
 
     const getRoleLabel = (role) => {
         switch (role) {
-            case ROLES.SUPER_ADMIN: return 'Super Admin';
-            case ROLES.ADMIN: return 'Ward Admin';
-            case ROLES.CITIZEN: return 'Citizen';
+            case ROLES.SUPER_ADMIN: return t('super_admin');
+            case ROLES.ADMIN: return t('corporator');
+            case ROLES.CITIZEN: return t('citizen');
             default: return 'User';
         }
     };
@@ -74,7 +76,7 @@ const Sidebar = () => {
                             <div className="flex items-start space-x-2">
                                 <EnvelopeIcon className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-xs font-medium text-gray-500 mb-0.5">Email</p>
+                                    <p className="text-xs font-medium text-gray-500 mb-0.5">{t('email')}</p>
                                     <p className="text-xs text-gray-900 break-all leading-relaxed">
                                         {user?.email || 'N/A'}
                                     </p>
@@ -87,7 +89,7 @@ const Sidebar = () => {
                                 <div className="flex items-start space-x-2">
                                     <PhoneIcon className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
                                     <div className="flex-1">
-                                        <p className="text-xs font-medium text-gray-500 mb-0.5">Phone</p>
+                                        <p className="text-xs font-medium text-gray-500 mb-0.5">{t('mobile')}</p>
                                         <p className="text-xs text-gray-900">
                                             {user.phoneNumber}
                                         </p>
@@ -101,7 +103,7 @@ const Sidebar = () => {
                                 <div className="flex items-start space-x-2">
                                     <MapPinIcon className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
                                     <div className="flex-1">
-                                        <p className="text-xs font-medium text-gray-500 mb-0.5">Ward</p>
+                                        <p className="text-xs font-medium text-gray-500 mb-0.5">{t('ward')}</p>
                                         <p className="text-xs text-gray-900 font-medium">
                                             {user.prabhag.name}
                                         </p>
@@ -138,7 +140,7 @@ const Sidebar = () => {
                                 </div>
                             )}
                             <div className="flex justify-between items-center pt-2 border-t border-gray-200">
-                                <span className="text-xs text-gray-600">Status</span>
+                                <span className="text-xs text-gray-600">{t('status')}</span>
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
                                     <span className="h-1.5 w-1.5 rounded-full bg-green-500 mr-1.5"></span>
                                     Active
@@ -155,7 +157,7 @@ const Sidebar = () => {
                         className="flex items-center justify-center w-full px-4 py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200 transform hover:scale-105"
                     >
                         <ArrowRightOnRectangleIcon className="h-5 w-5 mr-2" />
-                        Sign Out
+                        {t('logout')}
                     </button>
                 </div>
             </div>

@@ -1,274 +1,244 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../../api/axios';
-import { useSearchParams } from 'react-router-dom';
-// ... existing imports
+import ComplaintDetailModal from '../../components/common/ComplaintDetailModal';
+import Pagination from '../../components/common/Pagination';
+import SearchAndFilterBar from '../../components/common/SearchAndFilterBar';
+import { useTranslation } from 'react-i18next';
+import { ClipboardDocumentIcon } from '@heroicons/react/24/outline'; // Imported missing icon
 
 const MyComplaints = () => {
-    const [searchParams, setSearchParams] = useSearchParams();
-
-    // Initialize filters from URL
-    const getInitialFilters = () => ({
-        search: searchParams.get('search') || '',
-        status: searchParams.get('status') || '',
-        complaintType: searchParams.get('complaintType') || '',
-        pinCode: searchParams.get('pinCode') || '' // Though citizens might not use pincode much
-    });
-
+    const { t } = useTranslation();
     const [complaints, setComplaints] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(0);
-    const pageSize = 9;
-
-    const [showDetailModal, setShowDetailModal] = useState(false);
     const [selectedComplaintId, setSelectedComplaintId] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
-    const [filters, setFilters] = useState(getInitialFilters());
+    // Pagination & Filter Config
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const itemsPerPage = 5;
 
-    // Sync state with URL params change
+    const [filters, setFilters] = useState({
+        search: '',
+        status: '',
+        type: ''
+    });
+
     useEffect(() => {
-        setFilters(getInitialFilters());
-    }, [searchParams]);
+        fetchComplaints();
+    }, [currentPage, filters]);
 
     const fetchComplaints = async () => {
         try {
             setLoading(true);
-            // Pass filters to API
-            const params = {
-                page: currentPage - 1,
-                size: pageSize,
-                ...filters
-            };
-
-            // Clean up empty filters
-            Object.keys(params).forEach(key => {
-                if (params[key] === '' || params[key] === null) {
-                    delete params[key];
-                }
-            });
+            console.log('Fetching complaints...');
+            const params = {};
+            if (currentPage > 0) params.page = currentPage - 1;
+            params.size = itemsPerPage;
+            if (filters.search) params.search = filters.search;
+            if (filters.status) params.status = filters.status;
+            if (filters.type) params.type = filters.type;
 
             const response = await api.get('/citizen/complaints', { params });
+            console.log('Fetch response:', response.data);
 
-            // Handle ApiResponse wrapper
-            const apiResponse = response.data;
-            if (apiResponse.success && apiResponse.data) {
-                const pageData = apiResponse.data;
-                setComplaints(pageData.content || []);
-                setTotalPages(pageData.totalPages || 0);
-                setError('');
+            if (response.data && response.data.success) {
+                // Ensure array
+                const data = Array.isArray(response.data.data) ? response.data.data : [];
+                console.log('Processed complaints data:', data);
+                setComplaints(data);
+                setTotalPages(response.data.pagination?.totalPages || 1);
             } else {
+                console.warn('API returned unsuccessful response:', response.data);
                 setComplaints([]);
                 setTotalPages(0);
-                setError(apiResponse.message || 'Failed to load complaints');
             }
-        } catch (err) {
-            console.error('Error fetching complaints:', err);
-            setError('Failed to load complaints. Please try again later.');
+        } catch (error) {
+            console.error('Error fetching complaints:', error);
+            setComplaints([]);
         } finally {
             setLoading(false);
         }
     };
 
-    useEffect(() => {
-        fetchComplaints();
-    }, [currentPage, filters]); // Re-fetch on filter change
-
-    const handlePageChange = (newPage) => {
-        setCurrentPage(newPage);
-    };
-
     const handleFilterChange = (newFilters) => {
         setFilters(newFilters);
-        // Update URL
-        const params = {};
-        if (newFilters.search) params.search = newFilters.search;
-        if (newFilters.status) params.status = newFilters.status;
-        if (newFilters.complaintType) params.complaintType = newFilters.complaintType;
-        if (newFilters.pinCode) params.pinCode = newFilters.pinCode;
-
-        setSearchParams(params);
-        setCurrentPage(1);
+        setCurrentPage(1); // Reset to page 1 on filter change
     };
 
-    // Client-side filtering if backend doesn't support all filters yet
-    const filteredComplaints = complaints.filter(complaint => {
-        // Search filter
-        // Search filter
-        if (filters.search) {
-            const searchLower = filters.search.toLowerCase();
-            const titleMatch = (complaint.title || '').toLowerCase().includes(searchLower);
-            const descMatch = (complaint.description || '').toLowerCase().includes(searchLower);
-            if (!titleMatch && !descMatch) {
-                return false;
-            }
-        }
-        // Status filter
-        if (filters.status && complaint.status !== filters.status) {
-            return false;
-        }
-        // Type filter
-        if (filters.complaintType && complaint.complaintType !== filters.complaintType) {
-            return false;
-        }
-        // Pin code filter - assuming complaint has locationText or similar to check against
-        // Simplified check for now
-        return true;
-    });
+    const openModal = (id) => {
+        setSelectedComplaintId(id);
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setSelectedComplaintId(null);
+    };
 
     const getStatusColor = (status) => {
+        // Normalize status check (case-insensitive if needed, but assuming exact match from backend enum)
         switch (status) {
-            case 'PENDING': return 'bg-yellow-100 text-yellow-800';
-            case 'IN_PROGRESS': return 'bg-blue-100 text-blue-800';
-            case 'RESOLVED': return 'bg-green-100 text-green-800';
-            case 'REJECTED': return 'bg-red-100 text-red-800';
-            default: return 'bg-gray-100 text-gray-800';
+            case 'Pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+            case 'In Progress': return 'bg-blue-100 text-blue-800 border-blue-200';
+            case 'Resolved': return 'bg-green-100 text-green-800 border-green-200';
+            case 'Rejected': return 'bg-red-100 text-red-800 border-red-200';
+            default: return 'bg-gray-100 text-gray-800 border-gray-200';
         }
     };
 
-    const formatDate = (dateString) => {
-        return new Date(dateString).toLocaleDateString();
+    // Helper to translate status values for display
+    const getTranslatedStatus = (status) => {
+        switch (status) {
+            case 'Pending': return t('pending');
+            case 'In Progress': return t('in_progress');
+            case 'Resolved': return t('resolved');
+            case 'Rejected': return t('rejected');
+            default: return status;
+        }
     };
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-8">
             <div className="flex justify-between items-center mb-10">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">My Complaints</h1>
-                    <p className="mt-2 text-sm text-gray-500">Track and manage your reported civic issues.</p>
+                    <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">{t('my_complaints')}</h1>
+                    <p className="mt-2 text-sm text-gray-500">{t('track_manage_issues')}</p>
                 </div>
                 <Link to="/citizen/create-complaint" className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                     <svg className="-ml-1 mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
-                    Report New Issue
+                    {t('report_new_issue')}
                 </Link>
             </div>
 
             <SearchAndFilterBar onFilterChange={handleFilterChange} initialFilters={filters} />
 
-            {filteredComplaints.length === 0 ? (
-                <div className="bg-white/80 backdrop-blur-sm shadow-lg rounded-2xl border border-dashed border-gray-300 p-12 text-center">
-                    <div className="mx-auto h-24 w-24 bg-blue-50 rounded-full flex items-center justify-center mb-6">
-                        <svg className="h-12 w-12 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                        </svg>
-                    </div>
-                    <h3 className="mt-2 text-xl font-bold text-gray-900">No complaints found</h3>
-                    <p className="mt-2 text-gray-500 max-w-sm mx-auto">
-                        {complaints.length === 0
-                            ? "You haven't reported any issues yet. Help improve your community by reporting a problem."
-                            : "No complaints match your specific search criteria."}
-                    </p>
-                    {complaints.length === 0 && (
-                        <div className="mt-8">
-                            <Link to="/citizen/create-complaint" className="inline-flex items-center px-6 py-3 border border-transparent shadow-sm text-sm font-medium rounded-xl text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
-                                Report Issue Now
-                            </Link>
-                        </div>
-                    )}
-                </div>
-            ) : (
-                <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {filteredComplaints.map((complaint) => (
-                            <div key={complaint.id} className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col overflow-hidden relative">
-                                <div className="p-6 flex-1">
-                                    <div className="flex justify-between items-start mb-4">
-                                        <div className="flex-1 mr-3">
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gray-100 text-gray-600 mb-2 uppercase tracking-wide">
-                                                {complaint.complaintType?.replace(/_/g, ' ') || 'General'}
+            <div className="bg-white shadow-lg rounded-2xl overflow-hidden border border-gray-100">
+                <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-gray-50/50">
+                            <tr>
+                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    {t('complaint_number')}
+                                </th>
+                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    {t('title')}
+                                </th>
+                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    {t('type')}
+                                </th>
+                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    {t('status')}
+                                </th>
+                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    {t('date')}
+                                </th>
+                                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    {t('actions')}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                            {loading ? (
+                                <tr>
+                                    <td colSpan="6" className="px-6 py-12 text-center">
+                                        <div className="flex justify-center items-center space-x-2">
+                                            <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0s' }}></div>
+                                            <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                                            <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : complaints.length === 0 ? (
+                                <tr>
+                                    <td colSpan="6" className="px-6 py-16 text-center text-gray-500">
+                                        <div className="flex flex-col items-center">
+                                            <svg className="w-12 h-12 text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            <p className="text-lg font-medium text-gray-900 mb-2">{t('no_complaints_found')}</p>
+                                            {filters.search || filters.status || filters.type ? (
+                                                <p className="text-gray-500 text-sm max-w-sm mx-auto">{t('no_complaints_match')}</p>
+                                            ) : (
+                                                <div className="text-center">
+                                                    <p className="text-gray-500 text-sm max-w-sm mx-auto mb-6">{t('no_complaints_found_desc')}</p>
+                                                    <Link to="/citizen/create-complaint" className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                                        {t('report_issue_now')}
+                                                    </Link>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : (
+                                complaints.map((complaint) => (
+                                    <tr key={complaint.id} className="hover:bg-gray-50 transition-colors duration-150 group">
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 flex items-center">
+                                            #{complaint.id}
+                                            <button
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    navigator.clipboard.writeText(complaint.id); // Assuming ID is the complaint number or use a specific field if available
+                                                }}
+                                                className="ml-2 text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                title={t('copy')}
+                                            >
+                                                <ClipboardDocumentIcon className="h-4 w-4" />
+                                            </button>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            {complaint.title}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {complaint.type}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusColor(complaint.status)}`}>
+                                                {getTranslatedStatus(complaint.status)}
                                             </span>
-                                            <h3 className="text-xl font-bold text-gray-900 line-clamp-1 group-hover:text-indigo-600 transition-colors" title={complaint.title}>
-                                                {complaint.title}
-                                            </h3>
-                                        </div>
-                                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide shadow-sm ${getStatusColor(complaint.status || 'PENDING')}`}>
-                                            {(complaint.status || 'PENDING').replace(/_/g, ' ')}
-                                        </span>
-                                    </div>
-
-                                    <p className="text-gray-600 text-sm line-clamp-3 mb-6 leading-relaxed">
-                                        {complaint.description}
-                                    </p>
-
-                                    <div className="space-y-3 mt-auto">
-                                        <div className="flex items-start text-sm text-gray-500">
-                                            <svg className="h-5 w-5 text-indigo-400 mr-2.5 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13 21.314l-4.657-4.657A8 8 0 0113 2a8 8 0 014.657 14.657z" />
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            </svg>
-                                            <span className="font-medium">{complaint.locationText || "Location not provided"}</span>
-                                        </div>
-                                        <div className="flex items-center text-sm text-gray-500">
-                                            <svg className="h-5 w-5 text-indigo-400 mr-2.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-                                            <span className="font-medium">{complaint.createdAt ? formatDate(complaint.createdAt) : "N/A"}</span>
-                                        </div>
-                                        {/* Image Indicator */}
-                                        {complaint.imageUrls && complaint.imageUrls.length > 0 && (
-                                            <div className="flex items-center text-sm text-blue-500 font-medium">
-                                                <svg className="h-5 w-5 mr-2.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {new Date(complaint.createdAt).toLocaleDateString()}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <button
+                                                onClick={() => openModal(complaint.id)}
+                                                className="text-blue-600 hover:text-blue-900 font-medium hover:underline focus:outline-none inline-flex items-center"
+                                            >
+                                                {t('view_details')}
+                                                <svg className="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                                                 </svg>
-                                                <span>{complaint.imageUrls.length} Image{complaint.imageUrls.length !== 1 ? 's' : ''} Attached</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="bg-gray-50/50 px-6 py-4 border-t border-gray-100 flex justify-between items-center group-hover:bg-gray-50 transition-colors">
-                                    <div className="flex items-center space-x-2">
-                                        <Link
-                                            to={`/citizen/complaints/${complaint.id}`}
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                setSelectedComplaintId(complaint.id);
-                                                setShowDetailModal(true);
-                                            }}
-                                            className="text-lg font-bold text-indigo-600 hover:text-indigo-800 hover:underline"
-                                        >
-                                            #{complaint.complaintNumber}
-                                        </Link>
-                                        <button
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                navigator.clipboard.writeText(complaint.complaintNumber);
-                                            }}
-                                            className="text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity"
-                                            title="Copy Complaint Number"
-                                        >
-                                            <ClipboardDocumentIcon className="h-4 w-4" />
-                                        </button>
-                                    </div>
-                                    <Link
-                                        to={`/citizen/complaints/${complaint.id}`}
-                                        className="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors inline-flex items-center"
-                                    >
-                                        View Details
-                                        <svg className="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                        </svg>
-                                    </Link>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
+            {/* Pagination */}
+            {totalPages > 1 && (
+                <div className="mt-6 flex justify-center">
                     <Pagination
                         currentPage={currentPage}
                         totalPages={totalPages}
-                        onPageChange={handlePageChange}
+                        onPageChange={setCurrentPage}
                     />
-
-                    {/* Complaint Detail Modal */}
-                    <ComplaintDetailModal
-                        isOpen={showDetailModal}
-                        onClose={() => setShowDetailModal(false)}
-                        complaintId={selectedComplaintId}
-                    />
-                </>
+                </div>
             )}
+
+            {/* Detail Modal */}
+            <ComplaintDetailModal
+                isOpen={isModalOpen}
+                onClose={closeModal}
+                complaintId={selectedComplaintId}
+            />
         </div>
     );
 };
